@@ -3,6 +3,7 @@ import { api } from '../api/client';
 import type { HomeData } from '../api/types';
 import { AboutShort } from '../components/AboutShort';
 import { CategoryBanners } from '../components/CategoryBanners';
+import { FeaturedEngines } from '../components/FeaturedEngines';
 import { Features } from '../components/Features';
 import { HeroSlider } from '../components/HeroSlider';
 import { Layout } from '../components/Layout';
@@ -38,7 +39,7 @@ export function HomePage() {
       {!data && !error && <HomeSkeleton />}
       {data && (
         <>
-          <HeroSlider slides={data.slides} />
+          <FeaturedEngines fallback={<HeroSlider slides={data.slides} />} />
           <PlateFinder />
           <Features items={data.features} />
           <AboutShort site={data.site} />

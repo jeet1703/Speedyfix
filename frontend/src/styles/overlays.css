@@ -88,6 +88,8 @@
 .cookie-notice a { color: #fff; text-decoration: underline; }
 .cookie-notice__actions { display: flex; gap: 10px; }
 .cookie-notice__actions .btn { flex: 1; min-height: 44px; }
+/* A <button> has a grey background by default; Reject must read as clearly as Accept. */
+.cookie-notice__actions .btn--outline-light { background: transparent; }
 @media (max-width: 560px) {
   .cookie-notice { bottom: 84px; }
 }
