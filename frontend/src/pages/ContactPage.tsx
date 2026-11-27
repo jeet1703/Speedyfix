@@ -8,7 +8,7 @@ export function ContactPage() {
   const { data } = useSite();
   const site = data?.site;
   return (
-    <Layout title="Contact">
+    <Layout title="Contact" description="Call, WhatsApp or email SpeedyFix Auto Sales in Uxbridge about engines and engine parts. Send us your reg and we'll check a part fits before you buy.">
       <PageTitle title="Contact Us" crumbs={[{ label: 'Contact' }]} />
       <div className="container two-col two-col--wide page-body">
         <section className="panel" aria-labelledby="contact-title">

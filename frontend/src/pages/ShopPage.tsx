@@ -129,7 +129,9 @@ export function ShopPage() {
   const to = result ? Math.min(result.page * result.pageSize, result.total) : 0;
 
   return (
-    <Layout title={title}>
+    <Layout title={title} description={categoryName
+      ? `${categoryName}: used, remanufactured and new, checked against your registration before you buy. 14-day returns and UK delivery from SpeedyFix Auto Sales.`
+      : 'Shop used, remanufactured and new car engines and engine parts. Search by part, part number or registration. 14-day returns and UK delivery.'}>
       <PageTitle title={title} crumbs={[{ label: 'Products', to: '/products' }, ...(categoryName ? [{ label: categoryName }] : []), ...(q ? [{ label: 'Search' }] : [])]} />
       <PlateFinder />
       <div className="container shop">

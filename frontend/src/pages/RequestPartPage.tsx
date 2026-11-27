@@ -49,7 +49,7 @@ export function RequestPartPage() {
 
   const site = data?.site;
   return (
-    <Layout title="Request a Part">
+    <Layout title="Request a Part" description="Can't find the engine or part you need? Tell us your reg and the part, and SpeedyFix Auto Sales will try to source it for you.">
       <PageTitle title="Request a Part" crumbs={[{ label: 'Request a Part' }]} />
       <div className="container two-col two-col--wide">
         {sent ? (

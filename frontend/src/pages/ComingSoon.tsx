@@ -9,9 +9,9 @@ import { PrivacyBody, ReturnPolicyBody, TermsBody } from './legal';
 
 /** Information pages. The terms and privacy text still wants a review by the client's legal adviser (see PENDING.md). */
 /** fedex: parcel delivery is priced by FedEx from the postcode at checkout (SiteData.deliveryQuotes). */
-const PAGES: Record<string, { title: string; body: (site: Site, fedex: boolean) => ReactNode }> = {
+const PAGES: Record<string, { title: string; description: string; body: (site: Site, fedex: boolean) => ReactNode }> = {
   '/delivery': {
-    title: 'Delivery and Returns',
+    title: 'Delivery and Returns', description: 'Tracked UK delivery from Uxbridge, free for parts up to 5 kg and never more than £100 in the UK. Worldwide delivery, 14-day returns and your rights on faulty parts.',
     body: (site, fedex) => (
       <>
         <h2 className="info__heading">UK Delivery</h2>
@@ -38,7 +38,7 @@ const PAGES: Record<string, { title: string; body: (site: Site, fedex: boolean) 
     )
   },
   '/faq': {
-    title: 'FAQs',
+    title: 'FAQs', description: 'Answers on part compatibility, photos, payment, VAT, delivery and returns for used, remanufactured and new engine parts from SpeedyFix Auto Sales.',
     body: (site, fedex) => (
       <dl className="info__faq">
         <dt>How do I know a part fits my car?</dt>
@@ -60,8 +60,8 @@ const PAGES: Record<string, { title: string; body: (site: Site, fedex: boolean) 
       </dl>
     )
   },
-  '/terms': { title: 'Terms and Conditions', body: TermsBody },
-  '/privacy': { title: 'Privacy Policy', body: PrivacyBody }
+  '/terms': { title: 'Terms and Conditions', description: 'The terms for buying engines and engine parts from SpeedyFix Auto Sales Ltd: ordering, prices, delivery, cancellation, returns and warranty.', body: TermsBody },
+  '/privacy': { title: 'Privacy Policy', description: 'How SpeedyFix Auto Sales Ltd collects, uses and protects your personal data, how long we keep it, cookies, and your rights under UK GDPR.', body: PrivacyBody }
 };
 
 export function ComingSoon() {
@@ -70,7 +70,7 @@ export function ComingSoon() {
   const page = PAGES[pathname.replace(/\/$/, '')];
   const title = page?.title ?? 'Page not found';
   return (
-    <Layout title={title} noindex={!page}>
+    <Layout title={title} description={page?.description} noindex={!page}>
       <PageTitle title={title} crumbs={[{ label: title }]} />
       <div className="container page-body">
         <div className="page-body__text info">

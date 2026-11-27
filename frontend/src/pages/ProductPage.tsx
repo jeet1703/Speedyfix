@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api, money } from '../api/client';
 import type { ProductDetail, Vehicle } from '../api/types';
 import { Icon } from '../components/Icons';
-import { Layout } from '../components/Layout';
+import { Layout, SITE_ORIGIN } from '../components/Layout';
 import { ListingHtml } from '../components/ListingHtml';
 import { Price } from '../components/Price';
 import { PageTitle } from '../components/PageTitle';
@@ -57,7 +57,7 @@ export function ProductPage() {
   const itemNumber = p.id.match(/-(\d{9,})$/)?.[1];
   const samplePhoto = p.imageUrl.includes('images.unsplash.com');
   return (
-    <Layout title={p.name} jsonLd={productLd(detail)} description={`${p.name}. ${p.condition}, ${p.salePercent ? `on sale (${p.salePercent}% off), ` : ''}£${p.price.toFixed(2)} inc. VAT${p.inStock ? ', in stock' : ''}. ${data?.site.warranty ?? ''} warranty, UK delivery from SpeedyFix Auto Sales.`.replace(/\s+/g, ' ')}>
+    <Layout title={p.name} jsonLd={productLd(detail)} image={detail.photos[0]?.url ?? p.imageUrl} description={`${p.name}. ${p.condition}, ${p.salePercent ? `on sale (${p.salePercent}% off), ` : ''}${money(p.price)} inc. VAT${p.inStock ? ', in stock' : ''}. Check it fits your reg. 14-day returns and UK delivery from SpeedyFix Auto Sales.`.replace(/\s+/g, ' ')}>
       <PageTitle title={p.categoryName} heading={false} crumbs={[
         { label: 'Products', to: '/products' },
         { label: p.categoryName, to: `/products?category=${p.categoryId}` },
@@ -365,22 +365,44 @@ function DeliveryTab({ shipping }: { shipping: 'PARCEL' | 'PALLET' }) {
 function productLd(detail: ProductDetail) {
   const p = detail.product;
   const condition = /new/i.test(p.condition) ? 'NewCondition' : /reman|recon/i.test(p.condition) ? 'RefurbishedCondition' : 'UsedCondition';
-  return {
+  const url = `${SITE_ORIGIN}/products/${p.id}`;
+  return [{
     '@context': 'https://schema.org',
     '@type': 'Product',
+    '@id': `${url}#product`,
     name: p.name,
     description: detail.description,
     image: detail.photos.length ? detail.photos.map((ph) => ph.url) : [p.imageUrl],
     category: p.categoryName,
+    sku: p.id,
     ...(detail.partNumber ? { mpn: detail.partNumber } : {}),
     ...(detail.brand ? { brand: { '@type': 'Brand', name: detail.brand } } : {}),
     offers: {
       '@type': 'Offer',
-      url: window.location.href.split('?')[0],
+      url,
       price: p.price.toFixed(2),
       priceCurrency: 'GBP',
       itemCondition: `https://schema.org/${condition}`,
-      availability: `https://schema.org/${p.inStock ? 'InStock' : 'OutOfStock'}`
+      availability: `https://schema.org/${p.inStock ? 'InStock' : 'OutOfStock'}`,
+      seller: { '@id': `${SITE_ORIGIN}/#store` },
+      // 14 days to change your mind after delivery (Consumer Contracts Regulations), returned by post.
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'GB',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 14,
+        returnMethod: 'https://schema.org/ReturnByMail',
+        // The shopper pays to send back a part they changed their mind about (terms, section 6).
+        returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility'
+      }
     }
-  };
+  }, {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Products', item: `${SITE_ORIGIN}/products` },
+      ...(p.categoryId ? [{ '@type': 'ListItem', position: 2, name: p.categoryName, item: `${SITE_ORIGIN}/products?category=${encodeURIComponent(p.categoryId)}` }] : []),
+      { '@type': 'ListItem', position: p.categoryId ? 3 : 2, name: p.name, item: url }
+    ]
+  }];
 }

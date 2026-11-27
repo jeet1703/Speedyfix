@@ -13,6 +13,23 @@ import { TopBar } from './TopBar';
 
 const DEFAULT_DESCRIPTION = 'Used, remanufactured and new engine parts, checked against your registration before you buy. UK delivery.';
 
+/**
+ * The shop's one public address. Canonical links, link previews and structured data always point here, so a copy
+ * served anywhere else (a preview host, the old GitHub Pages build) never competes with it in search.
+ */
+export const SITE_ORIGIN = 'https://www.speedyfixautosales.com';
+const ON_MAIN_SITE = typeof window !== 'undefined' && window.location.origin === SITE_ORIGIN;
+const DEFAULT_IMAGE = `${SITE_ORIGIN}/android-chrome-512x512.png`;
+
+function setMeta(attr: 'name' | 'property', key: string, content: string) {
+  const tag = headTag<HTMLMetaElement>(`meta[${attr}="${key}"]`, () => {
+    const m = document.createElement('meta');
+    m.setAttribute(attr, key);
+    return m;
+  });
+  tag.content = content;
+}
+
 /** Finds or adds a tag in the page head, so each page can set its own. */
 function headTag<T extends HTMLElement>(selector: string, create: () => T): T {
   let tag = document.head.querySelector<T>(selector);
@@ -29,11 +46,13 @@ function headTag<T extends HTMLElement>(selector: string, create: () => T): T {
  * (a missing page, which the host still serves with the shop). jsonLd is the page's structured data for search
  * engines and AI assistants, such as a part's price and stock.
  */
-export function Layout({ title, description, noindex = false, jsonLd, children }: {
+export function Layout({ title, description, noindex = false, jsonLd, image, children }: {
   title?: string;
   description?: string;
   noindex?: boolean;
-  jsonLd?: object;
+  jsonLd?: object | object[];
+  /** The picture link previews show (a part's photo); the shop's icon when left out. */
+  image?: string;
   children: ReactNode;
 }) {
   const { data, error, waking, retry } = useSite();
@@ -49,31 +68,35 @@ export function Layout({ title, description, noindex = false, jsonLd, children }
     return () => document.removeEventListener('click', onClick);
   }, []);
 
-  useEffect(() => {
-    document.title = title ? `${title} | SpeedyFix Auto Sales` : 'SpeedyFix Auto Sales | Engines and engine parts';
-  }, [title]);
+  // One address per page for search engines: no query string, except the category a parts list shows. Always on
+  // the shop's own domain, whatever host served this copy.
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const route = base && pathname.startsWith(base) ? pathname.slice(base.length) || '/' : pathname;
+  const category = route === '/products' ? new URLSearchParams(search).get('category') : null;
+  const pageUrl = `${SITE_ORIGIN}${route}${category ? `?category=${encodeURIComponent(category)}` : ''}`;
+  const fullTitle = title ? `${title} | SpeedyFix Auto Sales` : 'SpeedyFix Auto Sales | Engines and engine parts';
+  const desc = description ?? DEFAULT_DESCRIPTION;
+  const ogType = jsonLd ? 'product' : 'website';
 
   useEffect(() => {
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.name = 'description';
-      document.head.appendChild(meta);
-    }
-    meta.content = description ?? DEFAULT_DESCRIPTION;
-  }, [description]);
-
-  // One address per page for search engines: no query string, except the category a parts list shows.
-  useEffect(() => {
-    const category = pathname === '/products' ? new URLSearchParams(search).get('category') : null;
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+    document.title = fullTitle;
+    setMeta('name', 'description', desc);
+    // Link previews (WhatsApp, Facebook, X, LinkedIn) and search engines that read them.
+    setMeta('property', 'og:site_name', 'SpeedyFix Auto Sales');
+    setMeta('property', 'og:type', ogType);
+    setMeta('property', 'og:locale', 'en_GB');
+    setMeta('property', 'og:title', title ?? fullTitle);
+    setMeta('property', 'og:description', desc);
+    setMeta('property', 'og:url', pageUrl);
+    setMeta('property', 'og:image', image ?? DEFAULT_IMAGE);
+    setMeta('name', 'twitter:card', image ? 'summary_large_image' : 'summary');
     const link = headTag('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }));
-    link.href = `${window.location.origin}${base}${pathname}${category ? `?category=${encodeURIComponent(category)}` : ''}`;
-  }, [pathname, search]);
+    link.href = pageUrl;
+  }, [fullTitle, title, desc, pageUrl, image, ogType]);
 
   useEffect(() => {
-    const robots = headTag<HTMLMetaElement>('meta[name="robots"]', () => Object.assign(document.createElement('meta'), { name: 'robots' }));
-    robots.content = noindex ? 'noindex' : 'index, follow';
+    // A copy on any other host (a preview, the old GitHub Pages build) stays out of search.
+    setMeta('name', 'robots', noindex || !ON_MAIN_SITE ? 'noindex' : 'index, follow');
   }, [noindex]);
 
   // The shop's own details on every page, and the page's own data (a part) when it has some.
@@ -81,14 +104,19 @@ export function Layout({ title, description, noindex = false, jsonLd, children }
     data && {
       '@context': 'https://schema.org',
       '@type': 'AutoPartsStore',
+      '@id': `${SITE_ORIGIN}/#store`,
       name: data.site.companyName,
-      url: `${window.location.origin}${import.meta.env.BASE_URL}`,
+      url: `${SITE_ORIGIN}/`,
+      logo: `${SITE_ORIGIN}/img/logo-badge.png`,
+      image: DEFAULT_IMAGE,
       telephone: data.site.landline || data.site.phone,
       email: data.site.email,
       address: data.site.address,
-      vatID: data.site.vatNumber
+      vatID: data.site.vatNumber,
+      areaServed: 'GB',
+      currenciesAccepted: 'GBP'
     },
-    jsonLd
+    ...(Array.isArray(jsonLd) ? jsonLd : [jsonLd])
   ].filter(Boolean));
   useEffect(() => {
     const script = headTag('script#page-ld', () => Object.assign(document.createElement('script'), { id: 'page-ld', type: 'application/ld+json' }));
