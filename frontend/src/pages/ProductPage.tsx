@@ -19,7 +19,6 @@ type Tab = 'description' | 'fitment' | 'delivery';
 export function ProductPage() {
   const { id = '' } = useParams();
   const { vehicle } = useStore();
-  const { data } = useSite();
   const [detail, setDetail] = useState<ProductDetail | null>(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<Tab>('description');
