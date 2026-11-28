@@ -36,6 +36,23 @@
       gtag('js', new Date());
       gtag('config', 'AW-18469920109');
     </script>
+    <!-- Google Ads conversions: "Phone or WhatsApp click" on any tel:/WhatsApp link, and
+      "Request a Part - Form submit" when the Request a Part form is sent (submit only fires
+      after the browser's required-field checks pass). -->
+    <script>
+      (function () {
+        function sfConversion(label) {
+          if (typeof gtag === 'function') gtag('event', 'conversion', { send_to: 'AW-18469920109/' + label });
+        }
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('a[href^="tel:"], a[href*="wa.me"], a[href*="whatsapp"]');
+          if (a) sfConversion('1jvtCNz3k8EdEO26kudE');
+        }, true);
+        document.addEventListener('submit', function () {
+          if (location.pathname.indexOf('/request-a-part') === 0) sfConversion('6I96CNn3k8EdEO26kudE');
+        }, true);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
