@@ -98,17 +98,17 @@ public class LookupLog {
         return sorted;
     }
 
-    /** The most recent lookups, newest first. */
+    /** The most recent lookups that kept their plate, newest first (rows from before plates were kept are left out). */
     public synchronized List<Entry> recent(int limit) {
         if (jdbc != null) {
-            return jdbc.query("SELECT looked_up, registration, vehicle_id, matched, customer_id FROM lookup_log ORDER BY looked_up DESC LIMIT ?",
+            return jdbc.query("SELECT looked_up, registration, vehicle_id, matched, customer_id FROM lookup_log WHERE registration IS NOT NULL ORDER BY looked_up DESC LIMIT ?",
                     (rs, row) -> new Entry(rs.getTimestamp("looked_up").toInstant(), rs.getString("registration"),
                             rs.getString("vehicle_id"), rs.getBoolean("matched"), rs.getString("customer_id")),
                     limit);
         }
         List<Entry> newest = new java.util.ArrayList<>();
         entries.descendingIterator().forEachRemaining(e -> {
-            if (newest.size() < limit) newest.add(e);
+            if (e.registration() != null && newest.size() < limit) newest.add(e);
         });
         return newest;
     }

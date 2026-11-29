@@ -182,8 +182,7 @@ export interface SettingsView {
 
 export interface RegSearchRow {
   at: string;
-  /** Null for searches made before plates were kept. */
-  registration: string | null;
+  registration: string;
   /** Null when the plate wasn't recognised. */
   vehicle: string | null;
   matched: boolean;

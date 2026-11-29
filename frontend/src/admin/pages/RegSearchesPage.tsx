@@ -56,7 +56,7 @@ export function RegSearchesPage() {
                 {shown.map((r, i) => (
                   <tr key={`${r.at}-${i}`}>
                     <td>{when(r.at)}</td>
-                    <td className="mono">{r.registration ?? <span className="admin-muted">Not kept</span>}</td>
+                    <td className="mono">{r.registration}</td>
                     <td>{r.vehicle ?? <span className="admin-muted">Not recognised</span>}</td>
                     <td>{r.matched ? 'Yes' : <span className="admin-muted">None fit</span>}</td>
                     <td>
