@@ -89,10 +89,9 @@ public class VehicleService {
         }
     }
 
-    /** Keeps only the first four characters, so a stored plate can't identify the car: AB12 CDE becomes AB12 ***. */
-    public static String mask(String rawRegistration) {
-        String reg = normalise(rawRegistration);
-        return reg.length() <= 4 ? "****" : reg.substring(0, 4) + " " + "*".repeat(reg.length() - 4);
+    /** A plate as typed, tidied the way it's shown on the car: "ab12cde" becomes AB12 CDE. */
+    public static String plate(String rawRegistration) {
+        return display(normalise(rawRegistration));
     }
 
     public Optional<Vehicle> findById(String id) {

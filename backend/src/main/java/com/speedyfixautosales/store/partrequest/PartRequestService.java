@@ -60,7 +60,7 @@ public class PartRequestService {
         List<PartRequest.Photo> read = readPhotos(photos);
         Optional<Vehicle> vehicle = vehicles.identify(registration);
         PartRequest request = new PartRequest(store.nextReference(), Instant.now(),
-                VehicleService.mask(registration),
+                VehicleService.plate(registration),
                 vehicle.map(v -> v.displayName() + ", " + v.engine()).orElse(null),
                 part.trim(), blankToNull(notes), name.trim(), blankToNull(phone), blankToNull(email), replyBy,
                 read, PartRequest.Status.NEW);

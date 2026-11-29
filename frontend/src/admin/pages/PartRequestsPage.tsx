@@ -121,7 +121,7 @@ function RequestDetail({ request: r, onChange }: { request: PartRequest; onChang
         <div><dt>Reference</dt><dd className="mono">{r.reference}</dd></div>
         <div><dt>Received</dt><dd>{when(r.receivedAt)}</dd></div>
         <div><dt>Vehicle</dt><dd>{r.vehicle ?? 'Not identified from the plate'}</dd></div>
-        <div><dt>Plate</dt><dd className="mono">{r.maskedRegistration}</dd></div>
+        <div><dt>Plate</dt><dd className="mono">{r.registration}</dd></div>
       </dl>
       {r.notes && (
         <div>

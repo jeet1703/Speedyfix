@@ -105,7 +105,7 @@ class CheckoutApiTest {
     }
 
     @Test
-    void partRequestKeepsOnlyAMaskedPlate() throws Exception {
+    void partRequestDoesNotSendThePlateBack() throws Exception {
         mvc.perform(multipart("/api/part-requests")
                         .file(new MockMultipartFile("photos", "old.jpg", "image/jpeg", new byte[] {1, 2, 3}))
                         .param("registration", "ab12 cde").param("part", "Turbocharger")

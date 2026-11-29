@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
@@ -14,9 +15,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Shoppers' plate lookups, for the admin dashboard. Stores only when, which vehicle (if recognised)
- * and whether any part fitted: never the plate itself. In the lookup_log table with the "postgres" profile,
- * otherwise in memory. Entries older than 40 days are dropped.
+ * Shoppers' plate lookups, for the admin dashboard and the Reg Searches page: when, the plate they typed, which vehicle
+ * (if recognised), whether any part fitted, and their account if they were signed in. In the lookup_log table with the
+ * "postgres" profile, otherwise in memory. Entries older than 40 days are dropped (the privacy policy says so).
  */
 @Component
 public class LookupLog {
@@ -24,7 +25,8 @@ public class LookupLog {
     static final Duration KEEP = Duration.ofDays(40);
     static final int MAX_ENTRIES = 50_000;
 
-    public record Entry(Instant at, String vehicleId, boolean matched) {
+    /** registration and customerId may be null (older rows; shoppers who weren't signed in). */
+    public record Entry(Instant at, String registration, String vehicleId, boolean matched, String customerId) {
     }
 
     private final Deque<Entry> entries = new ArrayDeque<>();
@@ -35,14 +37,19 @@ public class LookupLog {
         this.jdbc = jdbc.getIfAvailable();
     }
 
-    /** @param vehicleId null when the plate wasn't recognised */
-    public synchronized void record(String vehicleId, boolean matched) {
+    /**
+     * @param registration the plate as typed, tidied (AB12 CDE)
+     * @param vehicleId null when the plate wasn't recognised
+     * @param customerId the signed-in shopper, or null
+     */
+    public synchronized void record(String registration, String vehicleId, boolean matched, String customerId) {
         if (jdbc != null) {
-            jdbc.update("INSERT INTO lookup_log (vehicle_id, matched) VALUES (?, ?)", vehicleId, matched);
+            jdbc.update("INSERT INTO lookup_log (registration, vehicle_id, matched, customer_id) VALUES (?, ?, ?, ?)",
+                    registration, vehicleId, matched, customerId);
             return;
         }
         Instant now = Instant.now();
-        entries.addLast(new Entry(now, vehicleId, matched));
+        entries.addLast(new Entry(now, registration, vehicleId, matched, customerId));
         while (entries.size() > MAX_ENTRIES || (!entries.isEmpty() && entries.peekFirst().at().isBefore(now.minus(KEEP)))) {
             entries.removeFirst();
         }
@@ -89,5 +96,20 @@ public class LookupLog {
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
                 .forEach(e -> sorted.put(e.getKey().isEmpty() ? null : e.getKey(), e.getValue()));
         return sorted;
+    }
+
+    /** The most recent lookups, newest first. */
+    public synchronized List<Entry> recent(int limit) {
+        if (jdbc != null) {
+            return jdbc.query("SELECT looked_up, registration, vehicle_id, matched, customer_id FROM lookup_log ORDER BY looked_up DESC LIMIT ?",
+                    (rs, row) -> new Entry(rs.getTimestamp("looked_up").toInstant(), rs.getString("registration"),
+                            rs.getString("vehicle_id"), rs.getBoolean("matched"), rs.getString("customer_id")),
+                    limit);
+        }
+        List<Entry> newest = new java.util.ArrayList<>();
+        entries.descendingIterator().forEachRemaining(e -> {
+            if (newest.size() < limit) newest.add(e);
+        });
+        return newest;
     }
 }

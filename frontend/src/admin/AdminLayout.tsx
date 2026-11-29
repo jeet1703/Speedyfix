@@ -9,6 +9,7 @@ const TABS = [
   { label: 'Orders', to: '/admin/orders', match: (p: string) => p.startsWith('/admin/orders') },
   { label: 'Listings', to: '/admin/listings', match: (p: string) => p.startsWith('/admin/listings') || p.startsWith('/admin/products') },
   { label: 'Customers', to: '/admin/customers', match: (p: string) => p.startsWith('/admin/customers') },
+  { label: 'Reg Searches', to: '/admin/reg-searches', match: (p: string) => p.startsWith('/admin/reg-searches') },
   { label: 'Part Requests', to: '/admin/part-requests', match: (p: string) => p.startsWith('/admin/part-requests') },
   { label: 'Vehicle Lookup', to: '/admin/vehicle-lookup', match: (p: string) => p.startsWith('/admin/vehicle-lookup') },
   { label: 'Settings', to: '/admin/settings', match: (p: string) => p.startsWith('/admin/settings') }

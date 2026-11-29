@@ -2,6 +2,7 @@ import type {
   AccountSession, Basket, Customer, Delivery, DeliveryOption, HomeData, LookupResult, Order, OrderForm, PartRequestReceived, Product, ProductDetail,
   ShopResult, SiteData, ChatReply } from './types';
 import { progress } from './progress';
+import { storage } from '../state/storage';
 
 export const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 
@@ -83,8 +84,12 @@ export const api = {
   search: (q: string, vehicleId?: string | null, quiet = false) =>
     request<Product[]>(`/api/search?q=${encodeURIComponent(q)}&limit=6&${vehicleParam(vehicleId)}`, undefined, quiet),
 
-  lookUpVehicle: (registration: string, quiet = false) =>
-    request<LookupResult>('/api/vehicles/lookup', { method: 'POST', body: JSON.stringify({ registration }) }, quiet),
+  /** A signed-in shopper's token goes along, so the search is linked to their account (see the privacy policy). */
+  lookUpVehicle: (registration: string, quiet = false) => {
+    const token = storage.get<string | null>('account_token', null);
+    return request<LookupResult>('/api/vehicles/lookup',
+      { method: 'POST', body: JSON.stringify({ registration }), headers: token ? bearer(token) : undefined }, quiet);
+  },
 
   createBasket: () => request<Basket>('/api/baskets', { method: 'POST' }),
   getBasket: (id: string) => request<Basket>(`/api/baskets/${id}`),

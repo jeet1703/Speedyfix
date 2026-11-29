@@ -155,7 +155,7 @@ export type PartRequestStatus = 'NEW' | 'QUOTED' | 'CLOSED';
 export interface PartRequest {
   reference: string;
   receivedAt: string;
-  maskedRegistration: string;
+  registration: string;
   vehicle: string | null;
   part: string;
   notes: string | null;
@@ -178,6 +178,18 @@ export interface SettingsView {
   sessionHours: number;
   demoVehicles: number;
   demoPlates: boolean;
+}
+
+export interface RegSearchRow {
+  at: string;
+  /** Null for searches made before plates were kept. */
+  registration: string | null;
+  /** Null when the plate wasn't recognised. */
+  vehicle: string | null;
+  matched: boolean;
+  /** Null when the shopper wasn't signed in. */
+  customerName: string | null;
+  customerEmail: string | null;
 }
 
 export interface CustomerRow {

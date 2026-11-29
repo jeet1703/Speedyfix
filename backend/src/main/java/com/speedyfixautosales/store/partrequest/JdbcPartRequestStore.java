@@ -34,9 +34,9 @@ public class JdbcPartRequestStore implements PartRequestStore {
     @Transactional
     public void add(PartRequest r) {
         jdbc.update("""
-                INSERT INTO part_requests (reference, received_at, masked_registration, vehicle, part, notes, name, phone, email,
+                INSERT INTO part_requests (reference, received_at, registration, vehicle, part, notes, name, phone, email,
                     reply_by, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                r.reference(), Timestamp.from(r.receivedAt()), r.maskedRegistration(), r.vehicle(), r.part(), r.notes(),
+                r.reference(), Timestamp.from(r.receivedAt()), r.registration(), r.vehicle(), r.part(), r.notes(),
                 r.name(), r.phone(), r.email(), r.replyBy().name(), r.status().name());
         int position = 0;
         for (PartRequest.Photo p : r.photos()) {
@@ -87,7 +87,7 @@ public class JdbcPartRequestStore implements PartRequestStore {
                 }, args);
         return jdbc.query("SELECT r.* FROM part_requests r " + where + " ORDER BY r.received_at DESC",
                 (rs, row) -> new PartRequest(rs.getString("reference"), rs.getTimestamp("received_at").toInstant(),
-                        rs.getString("masked_registration"), rs.getString("vehicle"), rs.getString("part"), rs.getString("notes"),
+                        rs.getString("registration"), rs.getString("vehicle"), rs.getString("part"), rs.getString("notes"),
                         rs.getString("name"), rs.getString("phone"), rs.getString("email"),
                         PartRequest.ReplyBy.valueOf(rs.getString("reply_by")),
                         List.copyOf(photos.getOrDefault(rs.getString("reference"), List.of())),

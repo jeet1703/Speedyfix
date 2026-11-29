@@ -8,7 +8,7 @@ import { reopenCookieNotice } from '../state/ads';
  * checked by a lawyer: the business's legal adviser should still review them (see PENDING.md).
  */
 
-const UPDATED = '16 November 2026';
+const UPDATED = '29 November 2026';
 
 /** Shown at checkout and saved with what the shopper agreed to; change it whenever the terms change. */
 export const TERMS_VERSION = UPDATED;
@@ -215,8 +215,8 @@ export function PrivacyBody(site: Site) {
         <li><strong>Orders:</strong> your name, email, phone number, delivery address and any delivery notes, so we can process, deliver and support your order (to perform our contract with you). We keep order records for 6 years for tax and accounting (a legal obligation).</li>
         <li><strong>Payments:</strong> PayPal processes your payment. We never see or store your card details; we keep PayPal’s payment reference with your order.</li>
         <li><strong>Your account (optional):</strong> if you sign in with Google, we receive your name, email address, profile photo and Google account ID. If you sign up with an email address and password, we keep your name and email address, and your password in a scrambled form that we can’t read. We keep your recent searches so you can repeat them. We keep all of this until you ask us to delete your account (you agree to this when you create it).</li>
-        <li><strong>Part requests:</strong> your name, contact details, the part you need, any photos you send, and your registration in masked form (for example AB12 ***) with the vehicle it identifies, so we can find the part and reply (you ask us to do this when you send the request). We delete part requests after 12 months.</li>
-        <li><strong>Reg checks:</strong> when you enter a registration, we send it to the DVSA (the government’s vehicle records service) to identify the vehicle, because you’ve asked us to check what fits. We don’t store the registration; we keep only the vehicle model and whether we had matching parts, for up to 40 days, to understand demand.</li>
+        <li><strong>Part requests:</strong> your name, contact details, the part you need, any photos you send, and your registration and the vehicle it identifies, so we can find the right part and reply (you ask us to do this when you send the request). We delete part requests after 12 months.</li>
+        <li><strong>Reg checks:</strong> when you enter a registration, we send it to the DVSA (the government’s vehicle records service) to identify the vehicle, because you’ve asked us to check what fits. We keep the registration you entered, the vehicle it identifies, whether we had matching parts and, if you were signed in, which account searched, for 40 days. We use this to see what parts people need, to source stock, and to help you if you contact us about a search (our legitimate interest in running the shop). We never use a registration to find out who owns a vehicle, and staff only see it in our admin system.</li>
         <li><strong>Help chat:</strong> your messages are used to answer you. If AI is switched on, the wording of answers comes from Google’s Gemini service. We remove email addresses, order numbers and registrations before anything is sent to Google, and order tracking never goes to Google. We don’t keep chat conversations.</li>
         <li><strong>Emails we send you:</strong> your order confirmation, invoice and any sign-in codes, sent to the email address you gave us.</li>
         <li><strong>Advertising:</strong> only if you accept advertising cookies, Google records that you visited and whether you contacted us (your consent; see Cookies below).</li>

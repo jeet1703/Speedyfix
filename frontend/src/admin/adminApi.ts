@@ -1,7 +1,7 @@
 import { ApiError, BASE, request } from '../api/client';
 import type { Vehicle } from '../api/types';
 import type {
-  AdminSession, StaffSession, CategoryOption, CustomerRow, Dashboard, Fitment, Order, OrderStatus, PartRequest, PartRequestStatus, PlateCheck,
+  AdminSession, StaffSession, CategoryOption, CustomerRow, RegSearchRow, Dashboard, Fitment, Order, OrderStatus, PartRequest, PartRequestStatus, PlateCheck,
   EngineChoice, ProductDetail, ProductFormData, ProductRow, SettingsValues, SettingsView, InvoiceStatus, EbaySyncStatus
 } from './types';
 
@@ -107,6 +107,7 @@ export const adminApi = {
   emailInvoice: (reference: string) => authed<InvoiceStatus>(`/api/admin/orders/${encodeURIComponent(reference)}/invoice/email`, { method: 'POST' }),
 
   customers: () => authed<CustomerRow[]>('/api/admin/customers'),
+  regSearches: () => authed<RegSearchRow[]>('/api/admin/reg-searches'),
 
   settings: () => authed<SettingsView>('/api/admin/settings'),
   saveSettings: (values: SettingsValues) => authed<SettingsView>('/api/admin/settings', json('PUT', values))

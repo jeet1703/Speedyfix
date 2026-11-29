@@ -149,12 +149,16 @@ class DatabaseMigrationTest {
         assertThat(jdbc.queryForObject("SELECT buying_team_email FROM settings WHERE saved", String.class)).isEqualTo("buyers@example.com");
 
         Instant start = Instant.now().minus(1, ChronoUnit.MINUTES);
-        lookups.record("nissan-qashqai-j11", false);
-        lookups.record(null, false);
-        lookups.record("nissan-qashqai-j11", true);
+        lookups.record("AB12 CDE", "nissan-qashqai-j11", false, null);
+        lookups.record("ZZ99 ZZZ", null, false, null);
+        lookups.record("AB12 CDE", "nissan-qashqai-j11", true, "customer-1");
         assertThat(lookups.countSince(start)).isEqualTo(3);
         assertThat(lookups.noMatchSince(start)).isEqualTo(2);
         assertThat(lookups.noMatchByVehicle(start)).containsKeys("nissan-qashqai-j11", null);
+        assertThat(lookups.recent(1)).singleElement().satisfies(e -> {
+            assertThat(e.registration()).isEqualTo("AB12 CDE");
+            assertThat(e.customerId()).isEqualTo("customer-1");
+        });
     }
 
     @Test

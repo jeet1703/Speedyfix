@@ -294,7 +294,7 @@ class AdminApiTest {
 
         mvc.perform(get("/api/admin/part-requests").header(HttpHeaders.AUTHORIZATION, bearer))
                 .andExpect(jsonPath("$[0].reference").value(reference))
-                .andExpect(jsonPath("$[0].maskedRegistration").value("AB12 ***"))
+                .andExpect(jsonPath("$[0].registration").value("AB12 CDE"))
                 .andExpect(jsonPath("$[0].status").value("NEW"));
         mvc.perform(patch("/api/admin/part-requests/" + reference).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"QUOTED\"}").header(HttpHeaders.AUTHORIZATION, bearer))

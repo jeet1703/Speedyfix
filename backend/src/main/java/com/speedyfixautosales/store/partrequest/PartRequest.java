@@ -4,14 +4,14 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * A shopper asking us to source a part. The plate is kept masked; staff work from the
+ * A shopper asking us to source a part, with the full plate they gave and the
  * vehicle it identified. Staff move it from NEW to QUOTED
  * once they've replied, and CLOSED when it's done with.
  */
 public record PartRequest(
         String reference,
         Instant receivedAt,
-        String maskedRegistration,
+        String registration,
         String vehicle,
         String part,
         String notes,
@@ -31,12 +31,12 @@ public record PartRequest(
     }
 
     public PartRequest withPhotos(List<Photo> newPhotos) {
-        return new PartRequest(reference, receivedAt, maskedRegistration, vehicle, part, notes, name, phone, email, replyBy,
+        return new PartRequest(reference, receivedAt, registration, vehicle, part, notes, name, phone, email, replyBy,
                 newPhotos, status);
     }
 
     public PartRequest withStatus(Status newStatus) {
-        return new PartRequest(reference, receivedAt, maskedRegistration, vehicle, part, notes, name, phone, email, replyBy,
+        return new PartRequest(reference, receivedAt, registration, vehicle, part, notes, name, phone, email, replyBy,
                 photos, newStatus);
     }
 

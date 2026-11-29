@@ -34,12 +34,12 @@ public class AdminPartRequestController {
     }
 
     /** A request without its photo bytes; photoCount says how many to fetch. */
-    public record Summary(String reference, Instant receivedAt, String maskedRegistration, String vehicle, String part,
+    public record Summary(String reference, Instant receivedAt, String registration, String vehicle, String part,
                           String notes, String name, String phone, String email, PartRequest.ReplyBy replyBy,
                           PartRequest.Status status, int photoCount) {
 
         static Summary of(PartRequest r) {
-            return new Summary(r.reference(), r.receivedAt(), r.maskedRegistration(), r.vehicle(), r.part(), r.notes(),
+            return new Summary(r.reference(), r.receivedAt(), r.registration(), r.vehicle(), r.part(), r.notes(),
                     r.name(), r.phone(), r.email(), r.replyBy(), r.status(), r.photos().size());
         }
     }
