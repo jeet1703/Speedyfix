@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api, money } from '../api/client';
+import { ApiError, api, money } from '../api/client';
 import type { ProductDetail, Vehicle } from '../api/types';
 import { Icon } from '../components/Icons';
 import { Layout, SITE_ORIGIN } from '../components/Layout';
@@ -21,13 +21,23 @@ export function ProductPage() {
   const { vehicle } = useStore();
   const [detail, setDetail] = useState<ProductDetail | null>(null);
   const [error, setError] = useState('');
+  // Only a part the shop says doesn't exist is kept out of search. A failed request (a crawler's fetch cut short,
+  // a network blip) mustn't tell Google to drop a live listing, so it's retried and the page stays indexable.
+  const [missing, setMissing] = useState(false);
   const [tab, setTab] = useState<Tab>('description');
 
   useEffect(() => {
     let live = true;
-    api.product(id, vehicle?.id)
-      .then((d) => { if (live) { setDetail(d); setError(''); } })
-      .catch((e: Error) => live && setError(e.message));
+    const load = (attempt: number) => api.product(id, vehicle?.id)
+      .then((d) => { if (live) { setDetail(d); setError(''); setMissing(false); } })
+      .catch((e: Error) => {
+        if (!live) return;
+        const notFound = e instanceof ApiError && e.status === 404;
+        if (!notFound && attempt < 3) { setTimeout(() => { if (live) void load(attempt + 1); }, 1500 * attempt); return; }
+        setMissing(notFound);
+        setError(e.message);
+      });
+    void load(1);
     return () => { live = false; };
   }, [id, vehicle?.id]);
 
@@ -35,9 +45,9 @@ export function ProductPage() {
 
   if (error && !detail) {
     return (
-      <Layout title="Part Not Found" noindex>
+      <Layout title={missing ? 'Part Not Found' : 'Part Didn’t Load'} noindex={missing}>
         <div className="container state">
-          <h1 className="h-display">We Couldn’t Find That Part</h1>
+          <h1 className="h-display">{missing ? 'We Couldn’t Find That Part' : 'This Part Didn’t Load'}</h1>
           <p>{error}</p>
           <div className="empty__actions">
             <Link className="btn btn--primary" to="/products">Browse All Parts</Link>
