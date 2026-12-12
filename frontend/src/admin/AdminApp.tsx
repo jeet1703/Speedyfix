@@ -6,7 +6,8 @@ import { CustomersPage } from './pages/CustomersPage';
 import { ListingsPage } from './pages/ListingsPage';
 import { LoginPage } from './pages/LoginPage';
 import { PartRequestsPage } from './pages/PartRequestsPage';
-import { RegSearchesPage } from './pages/RegSearchesPage';
+// Reg Searches page switched off for now; uncomment this, its route below and its nav link in AdminLayout to bring it back.
+// import { RegSearchesPage } from './pages/RegSearchesPage';
 import { ProductEditPage } from './pages/ProductEditPage';
 import { OrderDetailPage } from './pages/OrderDetailPage';
 import { OrdersPage } from './pages/OrdersPage';
@@ -46,7 +47,7 @@ export default function AdminApp() {
         <Route path="orders/:reference" element={<RequireAdmin><OrderDetailPage /></RequireAdmin>} />
         <Route path="listings" element={<RequireAdmin><ListingsPage /></RequireAdmin>} />
         <Route path="customers" element={<RequireAdmin><CustomersPage /></RequireAdmin>} />
-        <Route path="reg-searches" element={<RequireAdmin><RegSearchesPage /></RequireAdmin>} />
+        {/* <Route path="reg-searches" element={<RequireAdmin><RegSearchesPage /></RequireAdmin>} /> */}
         <Route path="products" element={<ToListings />} />
         <Route path="products/new" element={<RequireAdmin><EditPart /></RequireAdmin>} />
         <Route path="products/:id" element={<RequireAdmin><EditPart /></RequireAdmin>} />
