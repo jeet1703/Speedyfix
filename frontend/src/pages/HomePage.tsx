@@ -7,7 +7,8 @@ import { FeaturedEngines } from '../components/FeaturedEngines';
 import { Features } from '../components/Features';
 import { HeroSlider } from '../components/HeroSlider';
 import { Layout } from '../components/Layout';
-import { PlateFinder } from '../components/PlateFinder';
+// Reg search band switched off for now; uncomment to bring it back (and the <PlateFinder /> line below).
+// import { PlateFinder } from '../components/PlateFinder';
 import { ProductCarousel } from '../components/ProductCarousel';
 import { Reviews } from '../components/Reviews';
 import { HomeSkeleton } from '../components/Skeleton';
@@ -40,7 +41,7 @@ export function HomePage() {
       {data && (
         <>
           <FeaturedEngines fallback={<HeroSlider slides={data.slides} />} />
-          <PlateFinder />
+          {/* <PlateFinder /> */}
           <Features items={data.features} />
           <AboutShort site={data.site} />
           <CategoryBanners categories={data.popularCategories} />

@@ -5,7 +5,8 @@ import type { Facet, ShopResult, ShopSort } from '../api/types';
 import { Layout } from '../components/Layout';
 import { PageTitle } from '../components/PageTitle';
 import { Pagination } from '../components/Pagination';
-import { PlateFinder } from '../components/PlateFinder';
+// Reg search band switched off for now; uncomment to bring it back (and the <PlateFinder /> line below).
+// import { PlateFinder } from '../components/PlateFinder';
 import { ProductCard } from '../components/ProductCard';
 import { ProductGridSkeleton, Skeleton } from '../components/Skeleton';
 import { useAccount } from '../state/AccountContext';
@@ -133,7 +134,7 @@ export function ShopPage() {
       ? `${categoryName}: used, remanufactured and new, checked against your registration before you buy. 14-day returns and UK delivery from SpeedyFix Auto Sales.`
       : 'Shop used, remanufactured and new car engines and engine parts. Search by part, part number or registration. 14-day returns and UK delivery.'}>
       <PageTitle title={title} crumbs={[{ label: 'Products', to: '/products' }, ...(categoryName ? [{ label: categoryName }] : []), ...(q ? [{ label: 'Search' }] : [])]} />
-      <PlateFinder />
+      {/* <PlateFinder /> */}
       <div className="container shop">
         <button type="button" className="btn btn--outline shop__filters-btn" aria-expanded={filtersOpen}
           aria-controls="shop-filters" onClick={() => setFiltersOpen((o) => !o)}>
