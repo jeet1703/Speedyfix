@@ -66,7 +66,8 @@ export function AboutPage() {
             <li>
               <Icon name="truck" size={26} />
               <h3>Checked to Fit</h3>
-              <p>Enter your reg to see what fits your vehicle. If you’re unsure, send us your reg or VIN and we’ll confirm before you buy.</p>
+              {/* <p>Enter your reg to see what fits your vehicle. If you’re unsure, send us your reg or VIN and we’ll confirm before you buy.</p> */}
+              <p>Match the part number to your old one, or send us your reg or VIN and we’ll confirm before you buy.</p>
             </li>
             <li>
               <Icon name="shield" size={26} />

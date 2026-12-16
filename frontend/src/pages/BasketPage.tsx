@@ -17,7 +17,8 @@ export function BasketPage() {
         {lines.length === 0 ? (
           <div className="empty empty--page">
             <h2>Your Basket Is Empty</h2>
-            <p>Add your reg to see parts that fit your car.</p>
+            {/* <p>Add your reg to see parts that fit your car.</p> */}
+            <p>Browse our parts, or ask us to find the one you need.</p>
             <div className="empty__actions">
               <Link className="btn btn--primary" to="/products">Browse Parts</Link>
               <Link className="btn btn--outline" to="/request-a-part">Request a Part</Link>

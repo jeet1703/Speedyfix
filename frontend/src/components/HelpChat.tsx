@@ -172,8 +172,8 @@ export function HelpChat({ site, ai, fedex }: { site: Site; ai: boolean; fedex: 
   useEffect(() => {
     if (open && messages.length === 0) {
       say('bot', pick([
-        'Hi! I’m the SpeedyFix assistant. I can find a part, check what fits your car, track an order, or answer questions about delivery and returns. What can I help with?',
-        'Hello! Looking for a part? Tell me the part number, what you need, or your reg, and I’ll check our stock. I can also track an order or explain delivery and returns.'
+        'Hi! I’m the SpeedyFix assistant. I can find a part, track an order, or answer questions about delivery and returns. What can I help with?',
+        'Hello! Looking for a part? Tell me the part number or what you need, and I’ll check our stock. I can also track an order or explain delivery and returns.'
       ]));
     }
     if (open) {
@@ -208,7 +208,7 @@ export function HelpChat({ site, ai, fedex }: { site: Site; ai: boolean; fedex: 
     switch (topic) {
       case 'part':
         say('bot', pick(['Sure! What are you looking for? ', 'Happy to help. ']) +
-          'You can give me a part number, describe the part (like “Qashqai turbo”), or type your reg and I’ll check what fits.');
+          'You can give me a part number or describe the part (like “Qashqai turbo”).');
         break;
       case 'order':
         setOrderStep({});
@@ -242,6 +242,7 @@ export function HelpChat({ site, ai, fedex }: { site: Site; ai: boolean; fedex: 
       partCards(top, query, results.length), true);
   }
 
+  /* Reg lookup in the chat, switched off for now.
   async function checkReg(reg: string) {
     try {
       const r = await withThinking('Looking up your reg with the DVSA', api.lookUpVehicle(reg, true));
@@ -257,7 +258,8 @@ export function HelpChat({ site, ai, fedex }: { site: Site; ai: boolean; fedex: 
     } catch (e) {
       say('bot', `${e instanceof ApiError ? e.message : 'I couldn’t look up that reg.'} You can also search by part number.`, undefined, true);
     }
-  }
+  }  */
+
 
   async function trackOrder(reference: string, email: string) {
     try {
@@ -337,7 +339,8 @@ export function HelpChat({ site, ai, fedex }: { site: Site; ai: boolean; fedex: 
       } else if (topic) {
         answer(topic);
       } else if (REG.test(q)) {
-        await checkReg(q);
+        // await checkReg(q); // reg lookup switched off for now
+        say('bot', 'Send your reg to the team and they’ll check which parts fit your car:', person, true);
       } else {
         await findParts(q);
       }
@@ -401,7 +404,7 @@ export function HelpChat({ site, ai, fedex }: { site: Site; ai: boolean; fedex: 
           <form className="chat__form" onSubmit={(e) => void send(e)}>
             <label className="sr-only" htmlFor="chat-input">Your question</label>
             <input id="chat-input" ref={input} className="input" value={text} onChange={(e) => setText(e.target.value)}
-              placeholder={orderStep ? (orderStep.reference ? 'Email address' : 'Order number, like SF-AB12CD34') : 'Ask about a part, your reg or an order'}
+              placeholder={orderStep ? (orderStep.reference ? 'Email address' : 'Order number, like SF-AB12CD34') : 'Ask about a part or an order'}
               maxLength={100} autoComplete="off" />
             <button type="submit" className="btn btn--primary" disabled={busy || !!thinking || !text.trim()}>Send</button>
           </form>

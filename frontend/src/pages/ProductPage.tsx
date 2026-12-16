@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
+// import { type FormEvent } from 'react'; // for the reg fit check (FitCheck), switched off for now
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, api, money } from '../api/client';
 import type { ProductDetail, Vehicle } from '../api/types';
@@ -7,7 +8,7 @@ import { Layout, SITE_ORIGIN } from '../components/Layout';
 import { ListingHtml } from '../components/ListingHtml';
 import { Price } from '../components/Price';
 import { PageTitle } from '../components/PageTitle';
-import { PlateField } from '../components/PlateField';
+// import { PlateField } from '../components/PlateField'; // for the reg fit check (FitCheck), switched off for now
 import { ProductCard } from '../components/ProductCard';
 import { SectionHeading } from '../components/SectionHeading';
 import { ProductPageSkeleton } from '../components/Skeleton';
@@ -66,7 +67,7 @@ export function ProductPage() {
   const itemNumber = p.id.match(/-(\d{9,})$/)?.[1];
   const samplePhoto = p.imageUrl.includes('images.unsplash.com');
   return (
-    <Layout title={p.name} jsonLd={productLd(detail)} image={detail.photos[0]?.url ?? p.imageUrl} description={`${p.name}. ${p.condition}, ${p.salePercent ? `on sale (${p.salePercent}% off), ` : ''}${money(p.price)} inc. VAT${p.inStock ? ', in stock' : ''}. Check it fits your reg. 14-day returns and UK delivery from SpeedyFix Auto Sales.`.replace(/\s+/g, ' ')}>
+    <Layout title={p.name} jsonLd={productLd(detail)} image={detail.photos[0]?.url ?? p.imageUrl} description={`${p.name}. ${p.condition}, ${p.salePercent ? `on sale (${p.salePercent}% off), ` : ''}${money(p.price)} inc. VAT${p.inStock ? ', in stock' : ''}. 14-day returns and UK delivery from SpeedyFix Auto Sales.`.replace(/\s+/g, ' ')}>
       <PageTitle title={p.categoryName} heading={false} crumbs={[
         { label: 'Products', to: '/products' },
         { label: p.categoryName, to: `/products?category=${p.categoryId}` },
@@ -87,7 +88,8 @@ export function ProductPage() {
           </p>
           <p className="product__lead">{detail.description}</p>
 
-          <FitCheck detail={detail} vehicle={vehicle} />
+          {/* Reg fit check switched off for now; uncomment this and the FitCheck function below to bring it back. */}
+          {/* <FitCheck detail={detail} vehicle={vehicle} /> */}
           <BuyBox detail={detail} />
 
           <dl className="product__meta">
@@ -140,7 +142,8 @@ export function ProductPage() {
   );
 }
 
-/** Says whether the part fits the saved vehicle, and lets the shopper check another reg. */
+/*
+// Says whether the part fits the saved vehicle, and lets the shopper check another reg. Switched off for now.
 function FitCheck({ detail, vehicle }: { detail: ProductDetail; vehicle: Vehicle | null }) {
   const { setVehicle, notify } = useStore();
   const { data } = useSite();
@@ -196,6 +199,7 @@ function FitCheck({ detail, vehicle }: { detail: ProductDetail; vehicle: Vehicle
     </div>
   );
 }
+*/
 
 function BuyBox({ detail }: { detail: ProductDetail }) {
   const { addToBasket, basket, wishlist, toggleWishlist, setBasketOpen } = useStore();
@@ -334,7 +338,8 @@ function DescriptionTab({ detail }: { detail: ProductDetail }) {
   );
 }
 
-function FitmentTab({ detail, vehicle }: { detail: ProductDetail; vehicle: Vehicle | null }) {
+// vehicle is unused while the reg fit check is switched off; put it back in the braces with that line below.
+function FitmentTab({ detail }: { detail: ProductDetail; vehicle: Vehicle | null }) {
   return (
     <>
       {detail.fitsVehicles.length > 0 ? (
@@ -347,7 +352,7 @@ function FitmentTab({ detail, vehicle }: { detail: ProductDetail; vehicle: Vehic
       )}
       {detail.partNumber && <p className="tabs__text">Part number: <span className="mono">{detail.partNumber}</span></p>}
       {detail.engineCode && <p className="tabs__text">Engine code: <span className="mono">{detail.engineCode}</span></p>}
-      {!vehicle && <p className="tabs__text">Add your reg above to see whether it fits your car.</p>}
+      {/* {!vehicle && <p className="tabs__text">Add your reg above to see whether it fits your car.</p>} */}
     </>
   );
 }

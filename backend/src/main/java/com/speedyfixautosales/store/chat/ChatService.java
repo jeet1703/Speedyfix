@@ -253,8 +253,9 @@ public class ChatService {
                 "relevance (default), price_low for the cheapest first, or price_high for the dearest first. Use price_low for 'cheapest'.")
                 .putArray("enum").add("relevance").add("price_low").add("price_high");
         props.putObject("maxPriceGbp").put("type", "number").put("description", "Only parts at or under this price, in pounds, for 'under £500' questions.");
-        tool(tools, "checkRegistration", "Looks up a UK registration (shown to you as a placeholder like [REG_1]) and says how many parts may fit.",
-                "registration", "The registration placeholder exactly as it appears, like [REG_1].");
+        // Reg lookup switched off for now; uncomment to give the AI it back (and restore the two prompt lines in instructions()).
+        // tool(tools, "checkRegistration", "Looks up a UK registration (shown to you as a placeholder like [REG_1]) and says how many parts may fit.",
+        //         "registration", "The registration placeholder exactly as it appears, like [REG_1].");
         tools.addObject().put("name", "shopInfo").put("description", "The shop's delivery, returns, warranty, payment and contact details.");
         body.putObject("generationConfig").put("temperature", 0.4).put("maxOutputTokens", 600);
 
@@ -319,6 +320,8 @@ public class ChatService {
         return words.length >= 4 && answer.contains(String.join(" ", java.util.Arrays.copyOfRange(words, 0, 4)));
     }
 
+    // Reg lookup switched off for now. The prompt used to say "checkRegistration for a reg," in the tools rule and
+    // "Registrations appear as placeholders like [REG_1]; pass them to checkRegistration unchanged."
     private String instructions() {
         return """
                 You are the online assistant for %s, a UK seller of used, remanufactured and new car parts (engines, gearboxes,
@@ -328,7 +331,7 @@ public class ChatService {
                 - Only help with this shop: finding parts, whether a part fits a vehicle, prices, stock, delivery, returns,
                   warranty, payment and contacting the team. Politely decline anything else in one sentence.
                 - Never state a part, price, stock level, fitment or policy from memory. Use the tools: searchParts for parts,
-                  checkRegistration for a reg, shopInfo for delivery, returns, warranty, payment and contact. If a tool doesn't
+                  shopInfo for delivery, returns, warranty, payment and contact. If a tool doesn't
                   give you the answer, say you don't know and suggest WhatsApp or Request a Part.
                 - Prices are in pounds and include VAT. During a sale, give the sale price and say it's on sale.
                 - The chat shows the parts you mention as cards with links, so name at most the top two or three (with their
@@ -337,7 +340,8 @@ public class ChatService {
                 - For fitment, the safest check is the part number on the old part, or sending the reg or VIN to the team.
                 - Never ask for, or repeat, email addresses, payment details or order numbers. For an order, tell them to use
                   the "Where's my order?" button.
-                - Registrations appear as placeholders like [REG_1]; pass them to checkRegistration unchanged.
+                - Registrations appear as placeholders like [REG_1]. You can't look them up: suggest WhatsApp or Request a Part
+                  so the team can check what fits.
                 - Write in friendly, plain UK English. Keep answers short: two to four sentences. Use **bold** for a key fact
                   or two, and no other formatting.
                 """.formatted(site.companyName(), site.shipsFrom());

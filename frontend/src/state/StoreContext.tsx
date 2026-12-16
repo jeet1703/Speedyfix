@@ -28,7 +28,10 @@ interface StoreState {
 const StoreContext = createContext<StoreState | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [vehicle, setVehicleState] = useState<Vehicle | null>(() => storage.get<Vehicle | null>('vehicle', null));
+  // Reg search is switched off for now, so no saved car (and a car saved earlier is forgotten). To bring it back, use the commented line.
+  // const [vehicle, setVehicleState] = useState<Vehicle | null>(() => storage.get<Vehicle | null>('vehicle', null));
+  const [vehicle, setVehicleState] = useState<Vehicle | null>(null);
+  useEffect(() => { storage.set('vehicle', null); }, []);
   const [basket, setBasket] = useState<Basket | null>(null);
   const [basketOpen, setBasketOpen] = useState(false);
   const [wishlist, setWishlist] = useState<string[]>(() => storage.get<string[]>('wishlist', []));
